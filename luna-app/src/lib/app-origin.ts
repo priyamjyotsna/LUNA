@@ -1,12 +1,14 @@
 /**
  * Public site origin for emails and absolute links (password reset, etc.).
  *
- * If Vercel still has NEXTAUTH_URL=http://localhost:3000, Auth.js and naive
- * origin helpers send users to localhost. We ignore localhost-looking values
- * when running on Vercel / production and fall back to the live app URL.
+ * Correct production origin:
+ *   https://luna-lake-seven.vercel.app
  *
- * Mobile (Capacitor) loads the same HTTPS site — reset links must stay on
- * https://luna-lake-seven.vercel.app, never capacitor:// or localhost.
+ * Wrong (do not use as NEXTAUTH_URL):
+ *   http://localhost:3000
+ *   https://vercel.com/...   ← Vercel dashboard, not the Luna app
+ *
+ * Mobile (Capacitor) loads the same HTTPS app URL.
  */
 const PRODUCTION_APP_ORIGIN = "https://luna-lake-seven.vercel.app";
 
@@ -14,13 +16,25 @@ function normalizeOrigin(raw: string | undefined | null): string {
   return (raw ?? "").trim().replace(/\/$/, "");
 }
 
-function isLocalhostOrigin(origin: string): boolean {
+/** Origins that must never be used for user-facing links in production. */
+function isUnusablePublicOrigin(origin: string): boolean {
   if (!origin) return true;
   try {
-    const host = new URL(origin).hostname;
-    return host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0";
+    const { hostname, pathname } = new URL(origin);
+    if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "0.0.0.0") {
+      return true;
+    }
+    // Vercel marketing / dashboard — not the deployed app
+    if (hostname === "vercel.com" || hostname === "www.vercel.com") {
+      return true;
+    }
+    // Origin with a path (e.g. .../login) breaks `${origin}/reset-password`
+    if (pathname && pathname !== "/") {
+      return true;
+    }
+    return false;
   } catch {
-    return /localhost|127\.0\.0\.1/i.test(origin);
+    return /localhost|127\.0\.0\.1|vercel\.com/i.test(origin);
   }
 }
 
@@ -37,17 +51,24 @@ export function getAppOrigin(): string {
 
   for (const origin of candidates) {
     if (!origin) continue;
-    if (productionLike && isLocalhostOrigin(origin)) continue;
+    if (isUnusablePublicOrigin(origin)) continue;
     return origin;
   }
 
-  if (process.env.VERCEL_URL) {
-    return `https://${normalizeOrigin(process.env.VERCEL_URL)}`;
-  }
-
+  // Prefer our known production host over ephemeral *.vercel.app deployment URLs
   if (productionLike) {
     return PRODUCTION_APP_ORIGIN;
   }
 
+  if (process.env.VERCEL_URL) {
+    const fromVercel = `https://${normalizeOrigin(process.env.VERCEL_URL)}`;
+    if (!isUnusablePublicOrigin(fromVercel)) return fromVercel;
+  }
+
   return "http://localhost:3000";
+}
+
+/** For debugging / support: what production emails should always look like. */
+export function getExpectedResetPasswordPath(): string {
+  return "/reset-password";
 }

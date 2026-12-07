@@ -117,6 +117,7 @@ export async function requestPasswordReset(
       <p>Hi${user.name ? ` ${user.name}` : ""},</p>
       <p>We received a request to reset your Luna password.</p>
       <p><a href="${resetUrl}">Choose a new password</a> (link expires in 1 hour).</p>
+      <p style="word-break:break-all;font-size:12px;color:#666;">If the button does not work, copy this URL into your browser:<br/>${resetUrl}</p>
       <p>If you did not ask for this, you can ignore this email.</p>
       <p>Need help? <a href="mailto:${SITE_SUPPORT_EMAIL}">${SITE_SUPPORT_EMAIL}</a></p>
     `,
