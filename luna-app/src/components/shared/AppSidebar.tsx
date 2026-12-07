@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { CalendarDays, LayoutDashboard, LineChart, LogOut, Settings, SmilePlus } from "lucide-react";
-import { signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { SidebarLogPeriodButton } from "@/components/dashboard/SidebarLogPeriodButton";
 import { cn } from "@/lib/utils";
@@ -19,19 +18,21 @@ export function AppSidebar({ className }: { className?: string }) {
   return (
     <aside
       className={cn(
-        "flex w-56 shrink-0 flex-col border-r border-border bg-sidebar py-6",
+        "sticky top-0 flex h-dvh w-56 shrink-0 flex-col border-r border-border bg-sidebar py-6",
         className,
       )}
       aria-label="Main navigation"
     >
-      <div className="px-4 pb-6">
+      <div className="shrink-0 px-4 pb-6">
         <Link href="/" className="font-display text-2xl font-semibold tracking-tight text-primary">
           Luna
         </Link>
         <p className="mt-1 text-xs text-muted-foreground">Your body&apos;s rhythm, understood.</p>
       </div>
-      <SidebarLogPeriodButton />
-      <nav className="flex flex-1 flex-col gap-1 px-2">
+      <div className="shrink-0">
+        <SidebarLogPeriodButton />
+      </div>
+      <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2">
         {nav.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
@@ -43,15 +44,16 @@ export function AppSidebar({ className }: { className?: string }) {
           </Link>
         ))}
       </nav>
-      <div className="border-t border-sidebar-border px-2 pt-4">
+      <div className="mt-auto shrink-0 border-t border-sidebar-border px-2 pt-4 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]">
         <Button
-          type="button"
+          asChild
           variant="ghost"
           className="w-full justify-start gap-2 text-muted-foreground"
-          onClick={() => signOut({ callbackUrl: "/login" })}
         >
-          <LogOut className="size-4" aria-hidden />
-          Sign out
+          <Link href="/logout">
+            <LogOut className="size-4" aria-hidden />
+            Sign out
+          </Link>
         </Button>
       </div>
     </aside>

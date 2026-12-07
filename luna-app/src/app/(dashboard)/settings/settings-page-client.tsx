@@ -5,6 +5,7 @@ import { CalendarIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
+import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "next-auth/react";
 import { MedicalDisclaimer } from "@/components/shared/MedicalDisclaimer";
@@ -226,7 +227,8 @@ export function SettingsPageClient() {
       setAccountDeleteOpen(false);
       setAccountDeletePhrase("");
       setAccountDeletePassword("");
-      await signOut({ redirectTo: "/login" });
+      await signOut({ redirect: false });
+      window.location.assign("/login");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not delete account");
     } finally {
@@ -425,6 +427,10 @@ export function SettingsPageClient() {
 
       <Button type="button" onClick={() => void saveBasics()} disabled={isSaving} className="w-full">
         {isSaving ? "Saving…" : "Save changes"}
+      </Button>
+
+      <Button asChild type="button" variant="outline" className="w-full">
+        <Link href="/logout">Sign out</Link>
       </Button>
 
       <Separator />

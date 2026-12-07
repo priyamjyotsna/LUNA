@@ -7,7 +7,7 @@ import { auth } from "@/lib/auth";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ registered?: string; session?: string }>;
+  searchParams: Promise<{ registered?: string; session?: string; reset?: string }>;
 }) {
   const session = await auth();
   if (session?.user) {
@@ -27,6 +27,7 @@ export default async function LoginPage({
         showGoogle={showGoogle}
         registered={sp.registered === "1"}
         sessionStale={sp.session === "stale"}
+        passwordReset={sp.reset === "1"}
       />
       <p className="mt-6 text-center text-sm text-muted-foreground">
         No account?{" "}

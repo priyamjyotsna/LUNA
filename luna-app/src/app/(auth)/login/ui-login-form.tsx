@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useState, useEffect } from "react";
@@ -11,10 +12,12 @@ export function LoginForm({
   showGoogle,
   registered,
   sessionStale,
+  passwordReset,
 }: {
   showGoogle: boolean;
   registered: boolean;
   sessionStale?: boolean;
+  passwordReset?: boolean;
 }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -27,6 +30,13 @@ export function LoginForm({
       router.replace("/login", { scroll: false });
     }
   }, [registered, router]);
+
+  useEffect(() => {
+    if (passwordReset) {
+      toast.success("Password updated. Sign in with your new password.");
+      router.replace("/login", { scroll: false });
+    }
+  }, [passwordReset, router]);
 
   useEffect(() => {
     if (sessionStale) {
@@ -58,7 +68,11 @@ export function LoginForm({
           type="button"
           variant="outline"
           className="mt-6 w-full"
-          onClick={() => signIn("google", { callbackUrl: "/" })}
+          onClick={() =>
+            signIn("google", {
+              callbackUrl: `${window.location.origin}/`,
+            })
+          }
         >
           Continue with Google
         </Button>
@@ -79,9 +93,17 @@ export function LoginForm({
           />
         </div>
         <div>
-          <label htmlFor="password" className="mb-1 block text-sm font-medium">
-            Password
-          </label>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label htmlFor="password" className="block text-sm font-medium">
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <Input
             id="password"
             name="password"

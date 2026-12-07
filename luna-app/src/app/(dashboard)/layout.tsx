@@ -22,12 +22,13 @@ export default async function DashboardLayout({
     select: { id: true },
   });
   if (!dbUser) {
-    await signOut({ redirectTo: "/login?session=stale" });
+    await signOut({ redirect: false });
+    redirect("/login?session=stale");
   }
 
   return (
     <PeriodLogProvider>
-      <div className="flex min-h-full flex-1">
+      <div className="flex min-h-dvh flex-1">
         <AppSidebar className="hidden md:flex" />
         <main
           id="main-content"
